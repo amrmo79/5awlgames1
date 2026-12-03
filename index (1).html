@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="5awal Games — play Dominoes and Chess online with a friend by username.">
+<title>5awal Games</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&display=swap">
+<style>
+:root{--bg:#07271e;--br:#d9a441;--txt:#f3ead2;--mut:#9fb8ac;--ink:#14110d;box-sizing:border-box;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06231b}}
+:root[data-theme="dark"]{--bg:#06231b}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg) radial-gradient(ellipse at 50% 25%,#12604b 0,var(--bg) 70%) fixed;color:var(--txt);font:17px/1.4 Fraunces,Georgia,serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 36px;border-bottom:1px solid #d9a44133}
+.logo{font-size:28px;font-weight:800;letter-spacing:.05em;color:var(--br)}.logo i{font-style:normal;color:var(--txt);font-weight:500}
+#me{color:var(--mut)}#me b{color:var(--br)}
+[hidden]{display:none!important}
+.card{background:#0005;border:1px solid #d9a44155;border-radius:18px;padding:24px;box-shadow:0 12px 40px #0008,inset 0 1px #ffffff14}
+h3{margin:0 0 14px;color:var(--br);font-size:20px}
+input{width:100%;background:#0007;border:1px solid #d9a44166;color:var(--txt);border-radius:10px;padding:12px 14px;font:inherit}
+button{cursor:pointer;font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 18px;background:linear-gradient(#f3cb78,#c58d2c);color:#2a1c05;box-shadow:0 3px 0 #7a5513}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #7a5513}button:disabled{opacity:.4;cursor:default}
+button.g{background:transparent;color:var(--txt);border:1px solid #d9a44199;box-shadow:none;padding:7px 14px}
+.mut{color:var(--mut)}.wrap{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1040px;margin:48px auto;padding:0 24px}
+.wrap .full{grid-column:1/-1}.f{display:flex;gap:10px}
+ul{list-style:none;margin:0;padding:0}li,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff12}
+.dot{width:9px;height:9px;border-radius:50%;background:#5eea8d;box-shadow:0 0 8px #5eea8d;margin-right:10px;display:inline-block}
+.pulse{animation:pl 1.6s infinite}@keyframes pl{50%{box-shadow:0 0 0 6px #d9a44133,0 12px 40px #0008}}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:#1c1408;border:1px solid var(--br);color:var(--txt);padding:12px 22px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:9}#toast.on{opacity:1;transform:translate(-50%,0)}
+/* tiles */
+.tile{--s:42px;display:flex;width:calc(var(--s)*2);height:var(--s);background:linear-gradient(145deg,#fffaf0,#e9dcbc);border-radius:9px;box-shadow:0 3px 0 #b09a68,0 7px 10px #0008;position:relative;flex:none;transition:transform .15s}
+.tile.v{flex-direction:column;width:var(--s);height:calc(var(--s)*2)}
+.tile:after{content:"";position:absolute;background:#0004;left:50%;top:14%;bottom:14%;width:2px;margin-left:-1px}
+.tile.v:after{left:14%;right:14%;top:50%;bottom:auto;width:auto;height:2px;margin:-1px 0 0}
+.hf{width:var(--s);height:var(--s);padding:19%;display:grid;grid:repeat(3,1fr)/repeat(3,1fr)}
+.hf i{border-radius:50%}.hf i.p{background:radial-gradient(circle at 35% 30%,#666,var(--ink) 60%)}
+.back{--s:20px;background:repeating-linear-gradient(45deg,#7d2222 0 4px,#5a1515 4px 8px);box-shadow:0 0 0 2px var(--br) inset,0 3px 6px #0008}.back:after{display:none}
+.hand{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding-top:18px;min-height:150px}
+.hand .tile{--s:52px}.hand .tile.ok{cursor:pointer;box-shadow:0 0 0 3px var(--br),0 3px 0 #b09a68,0 0 18px #d9a441aa}
+.hand .tile.ok:hover,.hand .tile.sel{transform:translateY(-16px)}.hand .tile.no{filter:brightness(.6)}
+/* game */
+.gwrap{display:grid;grid-template-columns:1fr 290px;gap:28px;max-width:1300px;margin:28px auto;padding:0 28px}
+.who{display:flex;align-items:center;gap:12px;color:var(--mut);margin-bottom:8px}.who b{color:var(--txt)}
+.backs{display:flex;gap:6px;flex-wrap:wrap;min-height:44px}
+.lamp{width:14px;height:14px;border-radius:50%;background:#3c4a44}.lamp.on{background:#ffd36b;box-shadow:0 0 16px 5px #ffd36b88;animation:pl 1.6s infinite}
+.table{position:relative;margin:18px 0;min-height:360px;display:flex;align-items:center;justify-content:center;padding:26px;background:radial-gradient(ellipse,#177258,#0b4032);border:14px solid #4a2c14;border-radius:46px;box-shadow:inset 0 0 90px #000b,0 22px 60px #000a,0 0 0 2px var(--br)}
+.board{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center}.board .tile{--s:40px}
+.mk{width:50px;height:50px;border-radius:50%;padding:0;background:#0006;color:var(--br);border:2px dashed var(--br);box-shadow:none;animation:pl 1.2s infinite}
+.banner{position:absolute;inset:0;background:#000c;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.banner h2{font-size:52px;margin:0;color:var(--br);text-shadow:0 0 30px #d9a44199}
+.side{display:flex;flex-direction:column;gap:16px}.score{font-size:34px;font-weight:800;text-align:center;color:var(--br)}.score small{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+.yard{display:flex;align-items:center;gap:14px;width:100%;justify-content:center}.log{font-size:14px;color:var(--mut);max-height:170px;overflow:auto}.log div{padding:3px 0}
+
+header#top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 32px;background:linear-gradient(90deg,#0a2f25,#115040 50%,#0a2f25);border-bottom:3px solid var(--br);position:relative;overflow:hidden}
+header#top:before{content:"";position:absolute;inset:0;opacity:.09;background:conic-gradient(#fff 25%,#0000 0 50%,#fff 0 75%,#0000 0) 0 0/38px 38px}
+.bn{display:flex;align-items:center;gap:20px;position:relative}#me{position:relative}
+.logo{font-size:44px;line-height:1;font-weight:800;letter-spacing:.02em;background:linear-gradient(#ffe7a8,#d9a441 60%,#9a6a17);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0009)}
+.sub{color:var(--mut);letter-spacing:.22em;text-transform:uppercase;font-size:12px;margin-top:6px}
+.orn{font-size:50px;line-height:1;color:#fff6dc;filter:drop-shadow(0 4px 6px #000a);display:flex;align-items:center}
+body[data-v=game] .logo{font-size:28px}body[data-v=game] .sub,body[data-v=game] .orn{display:none}body[data-v=game] header#top{padding:10px 24px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.gc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 18px;border-radius:22px;background:linear-gradient(160deg,#ffffff12,#0006);border:2px solid #d9a44144;color:var(--txt);box-shadow:0 14px 40px #0008;transition:.2s;text-align:center;font-weight:500}
+.gc:hover{transform:translateY(-4px);border-color:var(--br)}.gc.on{border-color:var(--br);background:linear-gradient(160deg,#d9a44133,#0006);box-shadow:0 0 0 3px #d9a44155,0 14px 40px #0008}
+.gc b{font-size:30px;color:var(--br)}.gc small{color:var(--mut)}
+.art{height:96px;display:flex;align-items:center;font-size:78px;line-height:1;filter:drop-shadow(0 6px 8px #000a)}.art.ch{color:#fff6dc;-webkit-text-stroke:1px #2a1c05}
+.cw{--b:max(280px,min(94vw,calc(100vh - 230px),640px));width:var(--b);margin:0 auto}
+.cb{position:relative;width:100%;aspect-ratio:1;display:grid;grid:repeat(8,1fr)/repeat(8,1fr);border:12px solid #4a2c14;border-radius:14px;box-shadow:0 0 0 2px var(--br),0 22px 60px #000a;user-select:none;-webkit-user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}.sq.l{background:#eadfc4}.sq.d{background:#2f7a60}
+.sq.lm{background-image:linear-gradient(#f3cb7888,#f3cb7888)}.sq.chk{background-image:radial-gradient(#e0533f,#e0533f00 78%)}.sq.sel{box-shadow:inset 0 0 0 4px var(--br)}
+.pc{font-size:calc(var(--b)/8*.8);line-height:1;pointer-events:none}.pc.w{color:#fffdf5;-webkit-text-stroke:1.5px #2a1c05;text-shadow:0 3px 3px #0007}.pc.b{color:#1a1410;text-shadow:0 1px 1px #fff6}
+.mv{position:absolute;width:30%;height:30%;border-radius:50%;background:#0006;pointer-events:none}.mv.cp{inset:0;width:auto;height:auto;background:none;box-shadow:inset 0 0 0 4px #e0533fcc}
+.sq u{position:absolute;text-decoration:none;font:700 11px/1 sans-serif;opacity:.7;pointer-events:none}.sq.l u{color:#2f7a60}.sq.d u{color:#eadfc4}.fl{right:4px;bottom:3px}.rk{left:4px;top:3px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 4px;min-height:48px}.pl b{color:var(--txt)}.cap{margin-left:auto;font-size:20px;color:#fff6dc;letter-spacing:-3px}
+.pr{background:#0007;border:2px solid var(--br);width:68px;height:68px;padding:0;box-shadow:none}.pr .pc{font-size:46px}
+@media(max-width:900px){.wrap,.gwrap{grid-template-columns:1fr;margin:18px auto;padding:0 14px;gap:16px}.pick{grid-template-columns:1fr;gap:14px}header#top{padding:10px 14px}.logo{font-size:30px}.sub,.orn{display:none}.hand .tile{--s:40px}.hand{gap:8px}.board .tile{--s:26px}.table{padding:12px;border-width:8px;min-height:240px}.banner h2{font-size:34px}.score{font-size:28px}.cb{border-width:6px}}
+</style></head>
+<body>
+<header id="top"><div class="bn"><span class="orn" id="orn1">♞&#xFE0E;</span><div><div class="logo">5awal Games</div><div class="sub">Dominoes · Chess · Play with friends</div></div><span class="orn" id="orn2"></span></div><div id="me"></div></header>
+<main>
+<section id="lobby" class="wrap">
+ <div class="card full" id="seat"><h3>Take a seat</h3><div class="f"><input id="nm" maxlength="16" placeholder="Choose your username (letters, numbers, _)"><button id="sit">Sit down</button></div>
+  <p class="mut" style="margin:12px 0 0">Pick a name, choose a game, then send this page’s link to your friend. Both of you need to be on the page at the same time.</p></div>
+ <div class="full pick"><button class="gc on" data-pick="domino"><span class="art" id="art1"></span><b>Dominoes</b><small>Classic double-six · 2 players</small></button>
+  <button class="gc" data-pick="chess"><span class="art ch">♞&#xFE0E;</span><b>Chess</b><small>Full rules: castling, en passant, promotion</small></button></div>
+ <div class="card" id="invc" hidden><h3 id="invt">Invite a friend</h3><div class="f"><input id="to" maxlength="16" placeholder="Their username"><button id="inv">Invite</button></div>
+  <p class="mut" style="margin:14px 0 0">They must already be seated with that username.</p></div>
+ <div class="card" id="boxc" hidden><h3>Invitations</h3><div id="box"></div></div>
+</section>
+<section id="game" hidden></section>
+</main><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PFX="5awal-games-v1-";
+let peer,me,conn=null,g=null,sel=null,inbox=[],out=null,pick="domino",cs=-1,pm=null;
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,16).replace(/_+/g,"_").replace(/^_|_$/g,"");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3600)}
+const send=(c,m)=>{try{c&&c.open&&c.send(m)}catch(e){}};
+const PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const hf=n=>'<div class="hf">'+Array.from({length:9},(_,i)=>"<i"+(PIPS[n].includes(i)?' class="p"':"")+"></i>").join("")+"</div>";
+const tile=(t,o={})=>`<div class="tile ${o.v?"v":""} ${o.c||""}" ${o.a||""}>${hf(+t[0])}${hf(+t[1])}</div>`;
+const sides=t=>{const b=g.board,l=+b[0][0],r=+b[b.length-1][1],x=+t[0],y=+t[1];return{L:x===l||y===l,R:x===r||y===r}};
+const fits=t=>{const f=sides(t);return f.L||f.R};
+const who=()=>g.a===me?"a":"b";
+function deal(n){
+ const a=[];for(let i=0;i<7;i++)for(let j=i;j<7;j++)a.push(""+i+j);
+ for(let i=27;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
+ const R=t=>(t[0]===t[1]?20:0)+ +t[0]+ +t[1],B=h=>h.reduce((m,t)=>R(t)>R(m)?t:m),A=a.slice(0,7),C=a.slice(7,14),x=B(A),y=B(C),as=R(x)>=R(y),t=as?x:y;
+ const st={ha:A,hb:C,yard:a.slice(14),board:[t],turn:as?"b":"a",pass:0,winner:null,reason:"",status:"playing",log:[`${as?n.a:n.b} opened with ${t[0]}|${t[1]}`]};
+ st[as?"ha":"hb"]=(as?A:C).filter(k=>k!==t);return st}
+function put(u){g={...g,...u};send(conn,{t:"state",g});drawGame()}
+const lg=m=>[...(g.log||[]),m].slice(-8);
+function play(t,side){
+ const s=who(),o=s==="a"?"b":"a",b=[...g.board],x=t[0],y=t[1];
+ if(side==="L")b.unshift(y===b[0][0]?x+y:y+x);else b.push(x===b[b.length-1][1]?x+y:y+x);
+ const h=g["h"+s].filter(k=>k!==t),u={board:b,["h"+s]:h,turn:o,pass:0,log:lg(`${me} played ${x}|${y}`)};
+ if(!h.length)Object.assign(u,{status:"over",winner:s,reason:"domino",["w"+s]:(g["w"+s]||0)+1,log:lg(`${me} went out — domino!`)});
+ put(u)}
+function draw(){const s=who();if(!g.yard.length||g["h"+s].some(fits))return;const y=[...g.yard],t=y.pop();put({yard:y,["h"+s]:[...g["h"+s],t],log:lg(`${me} drew from the boneyard`)})}
+function pass(){
+ const s=who(),o=s==="a"?"b":"a";if(g.yard.length||g["h"+s].some(fits))return;
+ const p=(g.pass||0)+1,u={turn:o,pass:p,log:lg(`${me} passed`)};
+ if(p>=2){const sum=h=>h.reduce((n,t)=>n+ +t[0]+ +t[1],0),A=sum(g.ha),B=sum(g.hb),w=A<B?"a":B<A?"b":"draw";
+  Object.assign(u,{status:"over",winner:w,reason:"blocked",log:lg("The table is blocked")});if(w!=="draw")u["w"+w]=(g["w"+w]||0)+1}
+ put(u)}
+function drawGame(){g.kind==="chess"?drawChess():drawDomino()}
+function drawDomino(){
+ const s=who(),o=s==="a"?"b":"a",mine=g["h"+s]||[],th=g["h"+o]||[],opp=g[o],over=g.status==="over",my=g.turn===s&&!over,b=g.board;
+ const l=b[0][0],r=b[b.length-1][1],pl=my?mine.filter(fits):[],f=sel&&mine.includes(sel)?sides(sel):{},mk=(d,v)=>`<button class="mk" data-side="${d}">${v}</button>`;
+ const msg=over?"Round over":my?(pl.length?"Your move — pick a glowing tile":g.yard.length?"No match — draw from the boneyard":"Nothing to play — pass"):`Waiting for ${esc(opp)}…`;
+ const canPass=my&&!pl.length&&!g.yard.length,canDraw=my&&!pl.length&&g.yard.length>0,w=g.winner===s,dr=g.winner==="draw";
+ $("#game").innerHTML=`<div class="gwrap"><div>
+ <div><div class="who"><span class="lamp ${!my&&!over?"on":""}"></span><b>${esc(opp)}</b> · ${th.length} tiles</div><div class="backs">${th.map(()=>'<div class="tile v back"></div>').join("")}</div></div>
+ <div class="table"><div class="board">${f.L?mk("L",l):""}${b.map(t=>tile(t,{v:t[0]===t[1]})).join("")}${f.R?mk("R",r):""}</div>
+ ${over?`<div class="banner"><h2>${dr?"A draw":w?"You win!":esc(opp)+" wins"}</h2><p class="mut">${g.reason==="blocked"?"Blocked table — lowest pip count takes it.":"Out of tiles — domino!"}</p><div class="f"><button data-act="again">Deal again</button><button class="g" data-act="leave">Leave table</button></div></div>`:""}</div>
+ <div class="who"><span class="lamp ${my?"on":""}"></span><b>You</b> · ${esc(me)}</div>
+ <div class="hand">${mine.map(t=>tile(t,{v:1,a:`data-t="${t}"`,c:(pl.includes(t)?"ok ":my?"no ":"")+(sel===t?"sel":"")})).join("")}</div></div>
+ <aside class="side"><div class="card"><div class="score">${g[s==="a"?"wa":"wb"]||0} – ${g[o==="a"?"wa":"wb"]||0}<small>You vs ${esc(opp)}</small></div></div>
+ <div class="card"><p style="margin:0 0 12px">${msg}</p><button class="yard" data-act="draw" ${canDraw?"":"disabled"}><span class="tile v back" style="--s:16px"></span>Boneyard · ${g.yard.length}</button>
+ ${canPass?'<button data-act="pass" style="width:100%;margin-top:10px">Pass turn</button>':""}</div>
+ <div class="card"><h3 style="font-size:16px;margin-bottom:8px">Table talk</h3><div class="log">${[...(g.log||[])].reverse().map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>
+ <button class="g" data-act="leave">Leave table</button></aside></div>`}
+function endGame(){g=null;sel=null;if(conn){const c=conn;conn=null;setTimeout(()=>c.close(),300)}show("lobby");drawLobby()}
+$("#game").onclick=e=>{if(g&&g.kind==="chess"){chessClick(e);return}
+ const el=e.target.closest("[data-t],[data-side],[data-act]");if(!el||!g)return;
+ const s=who(),over=g.status==="over",my=g.turn===s&&!over,d=el.dataset;
+ if(d.t){if(!my||!fits(d.t))return;const f=sides(d.t);if(f.L&&f.R){sel=sel===d.t?null:d.t;drawGame()}else{sel=null;play(d.t,f.L?"L":"R")}}
+ else if(d.side&&sel){const t=sel;sel=null;play(t,d.side)}
+ else if(d.act==="draw"&&my)draw();else if(d.act==="pass"&&my)pass();
+ else if(d.act==="again")put({...deal(g)});
+ else if(d.act==="leave"){send(conn,{t:"leave"});endGame()}};
+function drawLobby(){
+ const bx=(inbox.map((i,n)=>`<div class="row"><span><b>${esc(i.from)}</b> challenges you to ${i.k==="chess"?"Chess":"Dominoes"}!</span><span class="f"><button data-acc="${n}">Accept</button><button class="g" data-dec="${n}">Decline</button></span></div>`).join("")+(out?`<div class="row"><span>Waiting for <b>${esc(out.to)}</b> to accept (${out.k==="chess"?"Chess":"Dominoes"})…</span><button class="g" data-cancel="1">Cancel</button></div>`:""))||'<p class="mut">No invitations right now.</p>';
+ $("#box").innerHTML=bx;$("#boxc").classList.toggle("pulse",inbox.length>0)}
+function invite(to){
+ to=norm(to);if(!peer||!me)return toast("Take a seat first.");if(!to||to===me)return toast("Type your opponent’s username.");
+ if(g||out)return toast("Finish or cancel your current game/invite first.");
+ const c=peer.connect(PFX+to,{reliable:true});out={to,c,k:pick};wire(c);c.on("open",()=>send(c,{t:"invite",from:me,k:pick}));$("#to").value="";drawLobby()}
+$("#lobby").onclick=e=>{
+ const d=(e.target.closest("button")||{}).dataset||{};
+ if(d.pick){pick=d.pick;paintPick();return}
+ if(d.acc!==undefined){const it=inbox[+d.acc];if(!it)return;if(g||out)return toast("You’re already in a game or invite.");
+  inbox.filter(x=>x!==it).forEach(x=>{send(x.c,{t:"busy"})});inbox=[];conn=it.c;send(it.c,{t:"accept"});toast("Joining the table…");drawLobby()}
+ else if(d.dec!==undefined){const it=inbox[+d.dec];if(it){send(it.c,{t:"decline"});inbox=inbox.filter(x=>x!==it);setTimeout(()=>it.c.close(),300);drawLobby()}}
+ else if(d.cancel&&out){send(out.c,{t:"cancel"});const c=out.c;out=null;setTimeout(()=>c.close(),300);drawLobby()}};
+$("#inv").onclick=()=>invite($("#to").value);$("#to").addEventListener("keydown",e=>{if(e.key==="Enter")invite(e.target.value)});
+function show(v){document.body.dataset.v=v;$("#lobby").hidden=v!=="lobby";$("#game").hidden=v!=="game"}
+function wire(c){
+ c.on("data",m=>{
+  if(!m||typeof m!=="object")return;
+  if(m.t==="invite"){if(g||out||inbox.some(i=>i.c===c))return send(c,{t:"busy"});inbox.push({from:norm(m.from),c,k:m.k==="chess"?"chess":"domino"});toast(`${norm(m.from)} invited you to play!`);drawLobby()}
+  else if(m.t==="accept"&&out&&out.c===c){conn=c;const n={a:me,b:out.to},k=out.k;out=null;g=k==="chess"?newChess(n.a,n.b):{kind:"domino",id:1,a:n.a,b:n.b,wa:0,wb:0,...deal(n)};send(c,{t:"state",g});show("game");drawGame()}
+  else if(m.t==="state"&&c===conn&&m.g&&(m.g.kind==="chess"?typeof m.g.bd==="string":Array.isArray(m.g.board))){g=m.g;cs=-1;pm=null;show("game");drawGame()}
+  else if((m.t==="decline"||m.t==="busy")&&out&&out.c===c){toast(`${out.to} ${m.t==="busy"?"is busy right now":"declined your invitation"}.`);out=null;setTimeout(()=>c.close(),300);drawLobby()}
+  else if(m.t==="cancel"){inbox=inbox.filter(i=>i.c!==c);drawLobby()}
+  else if(m.t==="leave"&&c===conn){toast("Your opponent left the table.");endGame()}});
+ c.on("close",()=>{inbox=inbox.filter(i=>i.c!==c);
+  if(out&&out.c===c){toast("The invitation didn’t go through.");out=null}
+  if(c===conn&&g){toast("Your opponent disconnected.");endGame()}
+  drawLobby()})}
+function sit(raw){
+ const nm=norm(raw);if(nm.length<2)return toast("Pick a username with at least 2 letters, numbers or _.");
+ if(typeof Peer==="undefined")return toast("Couldn’t load the connection library. Check your internet and reload.");
+ if(peer)peer.destroy();
+ peer=new Peer(PFX+nm);
+ peer.on("open",()=>{me=nm;try{localStorage.setItem("vd-name",nm)}catch(e){}
+  $("#me").innerHTML=`Seated as <b>${esc(nm)}</b>`;$("#seat").hidden=true;$("#invc").hidden=false;$("#boxc").hidden=false;drawLobby()});
+ peer.on("connection",wire);
+ peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+ peer.on("error",e=>{
+  if(e.type==="unavailable-id"){toast(`“${nm}” is already taken right now. Try another name.`);peer.destroy();peer=null}
+  else if(e.type==="peer-unavailable"){if(out){toast(`${out.to} isn’t at the table right now.`);out=null;drawLobby()}}
+  else toast("Connection problem: "+e.type)})}
+$("#sit").onclick=()=>sit($("#nm").value);$("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")sit(e.target.value)});
+try{$("#nm").value=localStorage.getItem("vd-name")||""}catch(e){}
+
+function paintPick(){document.querySelectorAll(".gc").forEach(b=>b.classList.toggle("on",b.dataset.pick===pick));$("#invt").textContent="Invite a friend to play "+(pick==="chess"?"Chess":"Dominoes")}
+/* ===== chess ===== */
+const D={n:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],k:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};
+const col=c=>c==="."?"":c<"a"?"w":"b",inb=(a,b)=>a>=0&&a<8&&b>=0&&b<8,sqn=i=>"abcdefgh"[i%8]+(8-(i>>3)),kingSq=(bd,c)=>bd.indexOf(c==="w"?"K":"k");
+const GL=Object.fromEntries(Object.entries({k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}).map(([k,v])=>[k,v+"\uFE0E"]));
+const newChess=(a,b)=>({kind:"chess",id:1,a,b,wh:Math.random()<.5?a:b,bd:"rnbqkbnr"+"p".repeat(8)+".".repeat(32)+"P".repeat(8)+"RNBQKBNR",turn:"w",castle:"KQkq",ep:-1,half:0,status:"playing",winner:null,reason:"",last:[-1,-1],wa:0,wb:0,log:[]});
+function attacked(bd,sq,by){
+ const x=sq%8,y=sq>>3,u=c=>by==="w"?c.toUpperCase():c,py=by==="w"?y+1:y-1;
+ for(const dx of[-1,1])if(inb(x+dx,py)&&bd[py*8+x+dx]===u("p"))return true;
+ for(const[dx,dy]of D.n)if(inb(x+dx,y+dy)&&bd[(y+dy)*8+x+dx]===u("n"))return true;
+ for(const[dx,dy]of D.k)if(inb(x+dx,y+dy)&&bd[(y+dy)*8+x+dx]===u("k"))return true;
+ for(const[ds,ps]of[[D.r,"rq"],[D.b,"bq"]])for(const[dx,dy]of ds){let a=x+dx,b=y+dy;while(inb(a,b)){const c=bd[b*8+a];if(c!=="."){if(col(c)===by&&ps.includes(c.toLowerCase()))return true;break}a+=dx;b+=dy}}
+ return false}
+function pseudo(bd,i,st){
+ const c=bd[i],mc=col(c),t=c.toLowerCase(),x=i%8,y=i>>3,r=[];
+ if(t==="p"){const d=mc==="w"?-1:1,s0=mc==="w"?6:1;
+  if(inb(x,y+d)&&bd[(y+d)*8+x]==="."){r.push((y+d)*8+x);if(y===s0&&bd[(y+2*d)*8+x]===".")r.push((y+2*d)*8+x)}
+  for(const dx of[-1,1])if(inb(x+dx,y+d)){const j=(y+d)*8+x+dx;if((bd[j]!=="."&&col(bd[j])!==mc)||j===st.ep)r.push(j)}}
+ else if(t==="n"||t==="k"){
+  for(const[dx,dy]of D[t])if(inb(x+dx,y+dy)){const j=(y+dy)*8+x+dx;if(col(bd[j])!==mc)r.push(j)}
+  if(t==="k"){const h=mc==="w"?60:4,en=mc==="w"?"b":"w",K=mc==="w"?"K":"k",Q=mc==="w"?"Q":"q";
+   if(i===h&&!attacked(bd,h,en)){
+    if(st.castle.includes(K)&&bd[h+1]==="."&&bd[h+2]==="."&&!attacked(bd,h+1,en)&&!attacked(bd,h+2,en))r.push(h+2);
+    if(st.castle.includes(Q)&&bd[h-1]==="."&&bd[h-2]==="."&&bd[h-3]==="."&&!attacked(bd,h-1,en)&&!attacked(bd,h-2,en))r.push(h-2)}}}
+ else for(const[dx,dy]of D[t==="q"?"k":t]){let a=x+dx,b=y+dy;while(inb(a,b)){const j=b*8+a;if(bd[j]===".")r.push(j);else{if(col(bd[j])!==mc)r.push(j);break}a+=dx;b+=dy}}
+ return r}
+function apply(bd,st,from,to,pr){
+ const b=[...bd],c=b[from],t=c.toLowerCase(),mc=col(c);let cr=st.castle,ep=-1;
+ b[to]=c;b[from]=".";
+ if(t==="p"){if(to===st.ep)b[to+(mc==="w"?8:-8)]=".";if(Math.abs(to-from)===16)ep=(from+to)/2;if(to<8||to>55)b[to]=mc==="w"?(pr||"q").toUpperCase():(pr||"q")}
+ if(t==="k"){if(to-from===2){b[to-1]=b[to+1];b[to+1]="."}if(from-to===2){b[to+1]=b[to-2];b[to-2]="."}cr=cr.replace(mc==="w"?/[KQ]/g:/[kq]/g,"")}
+ const RC={0:"q",7:"k",56:"Q",63:"K"};for(const s of[from,to])if(RC[s])cr=cr.replace(RC[s],"");
+ return{bd:b.join(""),castle:cr,ep}}
+function legal(st,i){const mc=col(st.bd[i]);return pseudo(st.bd,i,st).filter(j=>{const n=apply(st.bd,st,i,j);return!attacked(n.bd,kingSq(n.bd,mc),mc==="w"?"b":"w")})}
+const anyLegal=(st,mc)=>{for(let i=0;i<64;i++)if(col(st.bd[i])===mc&&legal(st,i).length)return true;return false};
+const lowMat=bd=>{const p=[...bd].filter(c=>c!=="."&&c.toLowerCase()!=="k");return p.length===0||(p.length===1&&"nb".includes(p[0].toLowerCase()))};
+function cmove(from,to,pr){
+ const mc=g.turn,en=mc==="w"?"b":"w",c=g.bd[from],cap=g.bd[to]!=="."||(c.toLowerCase()==="p"&&to===g.ep),n=apply(g.bd,g,from,to,pr);
+ const u={bd:n.bd,castle:n.castle,ep:n.ep,turn:en,last:[from,to],half:(c.toLowerCase()==="p"||cap)?0:(g.half||0)+1,log:[...(g.log||[]),`${me}: ${sqn(from)}${cap?"×":"→"}${sqn(to)}`].slice(-8)};
+ const st={...g,...u},chk=attacked(n.bd,kingSq(n.bd,en),mc);let res=null;
+ if(!anyLegal(st,en))res=chk?{w:mc,r:"checkmate"}:{w:"draw",r:"stalemate"};
+ else if(u.half>=100)res={w:"draw",r:"50-move rule"};else if(lowMat(n.bd))res={w:"draw",r:"insufficient material"};
+ if(res){u.status="over";u.winner=res.w;u.reason=res.r;if(res.w!=="draw"){const nm=res.w==="w"?g.wh:(g.wh===g.a?g.b:g.a),k=nm===g.a?"wa":"wb";u[k]=(g[k]||0)+1}}
+ cs=-1;pm=null;put(u)}
+function drawChess(){
+ const mc=g.wh===me?"w":"b",oc=mc==="w"?"b":"w",opp=g.a===me?g.b:g.a,over=g.status==="over",my=g.turn===mc&&!over,flip=mc==="b";
+ const tg=my&&cs>=0?legal(g,cs):[],ks=kingSq(g.bd,g.turn),chk=!over&&attacked(g.bd,ks,g.turn==="w"?"b":"w");
+ const lost=c=>Object.entries({q:1,r:2,b:2,n:2,p:8}).map(([t,n])=>GL[t].repeat(Math.max(0,n-[...g.bd].filter(x=>x===(c==="w"?t.toUpperCase():t)).length))).join("");
+ let sq="";
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){const i=flip?63-r*8-f:r*8+f,p=g.bd[i],x=i%8,y=i>>3;
+  sq+=`<div class="sq ${(x+y)%2?"d":"l"}${i===cs?" sel":""}${g.last.includes(i)?" lm":""}${chk&&i===ks?" chk":""}" data-sq="${i}">${p!=="."?`<span class="pc ${col(p)}">${GL[p.toLowerCase()]}</span>`:""}${tg.includes(i)?`<i class="mv${p!=="."||(i===g.ep&&g.bd[cs].toLowerCase()==="p")?" cp":""}"></i>`:""}${r===7?`<u class="fl">${"abcdefgh"[x]}</u>`:""}${f===0?`<u class="rk">${8-y}</u>`:""}</div>`}
+ const msg=over?"Game over":my?(chk?"Check! Your move":"Your move"):`Waiting for ${esc(opp)}…`,w=g.winner===mc;
+ $("#game").innerHTML=`<div class="gwrap"><div class="cw">
+ <div class="pl"><span class="lamp ${!my&&!over?"on":""}"></span><b>${esc(opp)}</b><span class="mut">${oc==="w"?"White":"Black"}</span><span class="cap">${lost(mc)}</span></div>
+ <div class="cb">${sq}${over?`<div class="banner"><h2>${g.winner==="draw"?"Draw":w?"You win!":esc(opp)+" wins"}</h2><p class="mut">${esc(g.reason)}</p><div class="f"><button data-act="again">Rematch</button><button class="g" data-act="leave">Leave table</button></div></div>`:""}${pm?`<div class="banner"><p>Promote to</p><div class="f">${["q","r","b","n"].map(p=>`<button class="pr" data-pr="${p}"><span class="pc ${mc}">${GL[p]}</span></button>`).join("")}</div></div>`:""}</div>
+ <div class="pl"><span class="lamp ${my?"on":""}"></span><b>You</b><span class="mut">${mc==="w"?"White":"Black"}</span><span class="cap">${lost(oc)}</span></div></div>
+ <aside class="side"><div class="card"><div class="score">${g[g.a===me?"wa":"wb"]||0} – ${g[g.a===me?"wb":"wa"]||0}<small>You vs ${esc(opp)}</small></div></div>
+ <div class="card"><p style="margin:0">${msg}</p></div>
+ <div class="card"><h3 style="font-size:16px;margin-bottom:8px">Moves</h3><div class="log">${[...(g.log||[])].reverse().map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>
+ ${over?"":'<button class="g" data-act="resign">Resign</button>'}<button class="g" data-act="leave">Leave table</button></aside></div>`}
+function chessClick(e){
+ const el=e.target.closest("[data-sq],[data-pr],[data-act]");if(!el||!g)return;
+ const mc=g.wh===me?"w":"b",over=g.status==="over",my=g.turn===mc&&!over,d=el.dataset;
+ if(d.act==="leave"){send(conn,{t:"leave"});endGame()}
+ else if(d.act==="again"&&over)put({...newChess(g.a,g.b),wh:g.wh===g.a?g.b:g.a,wa:g.wa,wb:g.wb});
+ else if(d.act==="resign"&&!over){const nm=g.a===me?g.b:g.a,k=nm===g.a?"wa":"wb";put({status:"over",winner:mc==="w"?"b":"w",reason:"resignation",[k]:(g[k]||0)+1})}
+ else if(d.pr&&pm)cmove(pm[0],pm[1],d.pr);
+ else if(d.sq!==undefined&&my&&!pm){const i=+d.sq;
+  if(cs>=0&&legal(g,cs).includes(i)){if(g.bd[cs].toLowerCase()==="p"&&(i<8||i>55)){pm=[cs,i];drawChess()}else cmove(cs,i)}
+  else{cs=col(g.bd[i])===mc&&i!==cs?i:-1;drawChess()}}}
+paintPick();document.body.dataset.v="lobby";
+$("#art1").innerHTML=tile("56",{a:'style="--s:32px;transform:rotate(-10deg)"'})+tile("34",{a:'style="--s:32px;transform:rotate(8deg);margin-left:-18px"'});
+$("#orn2").innerHTML=tile("46",{a:'style="--s:22px;transform:rotate(-12deg)"'});
+</script></body></html>
